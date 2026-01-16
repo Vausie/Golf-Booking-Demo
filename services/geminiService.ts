@@ -1,14 +1,23 @@
 
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 
 export class GeminiService {
-  private ai: GoogleGenAI;
+  private ai: GoogleGenAI | null = null;
 
   constructor() {
-    this.ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    // Check if process and process.env exist before accessing to prevent "ReferenceError"
+    const apiKey = typeof process !== 'undefined' && process.env ? process.env.API_KEY : null;
+    
+    if (apiKey) {
+      this.ai = new GoogleGenAI({ apiKey });
+    } else {
+      console.warn("API_KEY not found in environment. AI features will be disabled.");
+    }
   }
 
   async getCaddieAdvice(course: string, date: string) {
+    if (!this.ai) return "Caddie is taking a break. (API Key not configured)";
+    
     try {
       const response = await this.ai.models.generateContent({
         model: 'gemini-3-flash-preview',
@@ -30,6 +39,8 @@ export class GeminiService {
   }
 
   async generateEmailContent(status: string, details: string) {
+    if (!this.ai) return `Booking status: ${status}. ${details}`;
+    
     try {
       const response = await this.ai.models.generateContent({
         model: 'gemini-3-flash-preview',

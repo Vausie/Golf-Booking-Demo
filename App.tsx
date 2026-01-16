@@ -9,19 +9,14 @@ import {
   User, 
   CheckCircle2, 
   AlertCircle, 
-  Play,
-  Mail,
   Trophy,
-  ChevronRight,
   LogOut,
-  MapPin,
-  ExternalLink,
   Code2
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { DEFAULT_CONFIG } from './constants';
-import { BookingStatus, BookingLog } from './types';
-import { geminiService } from './services/geminiService';
+import { DEFAULT_CONFIG } from './constants.ts';
+import { BookingLog } from './types.ts';
+import { geminiService } from './services/geminiService.ts';
 
 const successRateData = [
   { name: 'W1', rate: 100 },
@@ -41,10 +36,13 @@ const App: React.FC = () => {
       const response = await fetch('./logs.json');
       if (response.ok) {
         const data = await response.json();
-        setLogs(data.map((l: any) => ({ ...l, timestamp: new Date(l.timestamp) })));
+        setLogs(data.map((l: any) => ({ 
+          ...l, 
+          timestamp: new Date(l.timestamp) 
+        })));
       }
     } catch (e) {
-      console.warn("Logs not found yet");
+      console.warn("Logs not found yet. Using initial state.");
     }
   }, []);
 
